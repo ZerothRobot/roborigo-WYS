@@ -1,0 +1,7 @@
+__pycache__/
+*.egg-info/
+logs/
+outputs/
+wandb/
+demo/videos/
+demo/exported/
