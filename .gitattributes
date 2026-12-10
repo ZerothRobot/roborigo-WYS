@@ -1,0 +1,2 @@
+fpm/assets/data/Roborigo/**/*.usd filter=lfs diff=lfs merge=lfs -text
+fpm/assets/data/Roborigo/**/*.STL filter=lfs diff=lfs merge=lfs -text
