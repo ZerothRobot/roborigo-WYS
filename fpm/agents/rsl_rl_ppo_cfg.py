@@ -41,3 +41,31 @@ class FpmPPORunnerCfg(RslRlOnPolicyRunnerCfg):
             use_data_augmentation=True, use_mirror_loss=False, data_augmentation_func=g1_symmetry_augmentation
         ),
     )
+
+
+from ..mdp.symmetry import roborigo_symmetry_augmentation
+
+
+@configclass
+class RgPPORunnerCfg(FpmPPORunnerCfg):
+    """Roborigo（21 DoF）的 PPO 配置：超参与 G1 版本一致，仅实验名与对称增强的关节映射不同。"""
+
+    experiment_name = "rg_fpm"
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=5,
+        num_mini_batches=4,
+        learning_rate=1.0e-3,
+        schedule="adaptive",
+        gamma=0.99,
+        lam=0.95,
+        entropy_coef=0.005,
+        desired_kl=0.01,
+        max_grad_norm=1.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.2,
+        normalize_advantage_per_mini_batch=False,
+        symmetry_cfg=RslRlSymmetryCfg(
+            use_data_augmentation=True, use_mirror_loss=False, data_augmentation_func=roborigo_symmetry_augmentation
+        ),
+    )
