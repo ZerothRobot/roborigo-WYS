@@ -24,6 +24,11 @@ parser.add_argument("--cmd", type=float, default=0.5, help="固定前进速度 m
 parser.add_argument("--num_steps", type=int, default=1100)
 parser.add_argument("--episode_length", type=float, default=10.0)
 parser.add_argument("--terrain_variant", type=str, default="base", choices=["base", "mid", "hard"])
+parser.add_argument("--disturb", action="store_true", help="启用训练期的周期性推扰与常值外扰")
+parser.add_argument("--train_like", action="store_true", help="使用训练配置：保留全部域随机化与观测噪声")
+parser.add_argument("--min_episode_time", type=float, default=1.0, help="统计时过滤短于该时长的回合（秒）")
+parser.add_argument("--reset_xy", type=float, default=None, help="覆写出生点 x/y 随机范围（米）")
+parser.add_argument("--terrain_seed", type=int, default=None, help="固定地形随机种子，便于跨检查点对比")
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
 sys.argv = [sys.argv[0]] + hydra_args
@@ -37,11 +42,32 @@ from isaaclab_tasks.utils.hydra import hydra_task_config
 
 @hydra_task_config(args_cli.task, "rsl_rl_cfg_entry_point")
 def main(env_cfg, agent_cfg):
+    if args_cli.train_like:
+        # 用训练配置复现训练期的完整扰动：质量/质心/摩擦/增益/关节摩擦随机化 + 观测噪声 + 足点漂移
+        from fpm.env_cfg_rg import RgEnvCfg_Hard
+
+        env_cfg = RgEnvCfg_Hard()
+        for group in (env_cfg.observations.policy, env_cfg.observations.critic):
+            group.foothold_scan.params.update(train_fpm=False, force_model=True)
+    if args_cli.terrain_seed is not None:
+        env_cfg.scene.terrain.terrain_generator.seed = args_cli.terrain_seed
     levels = [l - 1 for l in args_cli.levels]  # 转成 0 基行号
     n_types = int(env_cfg.scene.terrain.terrain_generator.num_cols)
     env_cfg.scene.num_envs = len(levels) * n_types * args_cli.envs_per_cell
     env_cfg.episode_length_s = args_cli.episode_length
     env_cfg.curriculum.terrain_levels = None
+    if args_cli.reset_xy is not None:
+        env_cfg.events.reset_base.params["pose_range"] = {
+            "x": (-args_cli.reset_xy, args_cli.reset_xy),
+            "y": (-args_cli.reset_xy, args_cli.reset_xy),
+            "yaw": (-3.14159, 3.14159),
+        }
+    if args_cli.disturb:
+        from fpm.env_cfg_rg import RgEnvCfg as _RgTrainCfg
+
+        _train_events = _RgTrainCfg().events
+        env_cfg.events.push_robot = _train_events.push_robot
+        env_cfg.events.constant_disturbance = _train_events.constant_disturbance
     if args_cli.terrain_variant != "base":
         from fpm.terrains.rg_terrains import RG_TRAINING_TERRAINS_HARD, RG_TRAINING_TERRAINS_MID
 
@@ -77,6 +103,7 @@ def main(env_cfg, agent_cfg):
     time = torch.zeros(n, device=u.device)
     obs = env.get_observations()
     episodes = {l: [] for l in args_cli.levels}
+    early = {l: 0 for l in args_cli.levels}
     falls = {l: [] for l in args_cli.levels}
 
     with torch.inference_mode():
@@ -90,22 +117,24 @@ def main(env_cfg, agent_cfg):
                 lvl = args_cli.levels[level_of[i].item()]
                 t_ep = time[i].item()
                 is_fall = t_ep < ep_len - 2 * dt
-                if t_ep >= 1.0:  # 过滤掉出生即终止的样本
+                if t_ep >= args_cli.min_episode_time:  # 可过滤出生即终止的样本
                     episodes[lvl].append(min(1.0, max(0.0, dist[i].item() / (args_cli.cmd * ep_len))))
                     falls[lvl].append(is_fall)
+                if is_fall and t_ep < 1.0:
+                    early[lvl] += 1
             done_mask = dones.bool()
             dist[done_mask] = 0.0
             time[done_mask] = 0.0
             if (step + 1) % 200 == 0:
                 print(f"[INFO] step {step + 1}/{args_cli.num_steps}")
 
-    print(f"\n{'level':<8}{'success %':>10}{'falls %':>9}{'n':>7}")
+    print(f"\n{'level':<8}{'success %':>10}{'falls %':>9}{'early_falls':>12}{'n':>7}")
     for lvl in args_cli.levels:
         acc, fl = episodes[lvl], falls[lvl]
         k = len(acc)
         s = 100 * sum(acc) / k if k else float("nan")
         f = 100 * sum(fl) / k if k else float("nan")
-        print(f"{lvl:<8}{s:>10.1f}{f:>9.1f}{k:>7}")
+        print(f"{lvl:<8}{s:>10.1f}{f:>9.1f}{early[lvl]:>12}{k:>7}")
     env.close()
 
 
