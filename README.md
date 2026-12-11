@@ -16,29 +16,15 @@
   <a href="README_zh.md"><b>中文说明</b></a>
 </p>
 
-<p align="center">
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/blocks.webp" alt="Blocks, with the two patches the policy reads" width="32%"></a>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/gaps.webp" alt="Gaps" width="32%"></a>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/drops.webp" alt="Drops" width="32%"></a>
-  <br>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/course.webp" alt="Obstacle course" width="32%"></a>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/corridor.webp" alt="Walled corridor in simulation" width="32%"></a>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/robot_view.webp" alt="The robot's onboard elevation map on stairs" width="32%"></a>
-</p>
-
-Training and evaluation code for perceptive humanoid locomotion with a foothold prediction model (FPM) on the Unitree G1 in Isaac Lab. The FPM predicts the next two footholds from proprioception and the velocity command, and the policy observes the elevation map only in 7 x 7 patches around these footholds. The FPM and the policy are trained together. The policy transfers zero-shot to the real robot; see the [project page](https://leggedrobotics.github.io/watch-your-step/) for the hardware experiments and a version of the policy running in your browser.
-
----
-
 ## Roborigo: 21-DoF port
 
-This repository also contains a **Roborigo (21 DoF, URDF v2.2)** port of the FPM pipeline. The robot is 0.55 m wide and 9.9 kg, with a 0.37 m hip height and a 0.29 m leg — roughly 60% of the G1 leg length. The port keeps the observation, reward, termination and FPM structure of the G1 environment, and rescales what depends on body size:
+This repository hosts a **Roborigo (21 DoF, URDF v2.2)** port of the FPM pipeline. The robot is 0.55 m wide and 9.9 kg, with a 0.37 m hip height and a 0.29 m leg — roughly 60% of the G1 leg length. The port keeps the observation, reward, termination and FPM structure of the G1 environment, and rescales what depends on body size:
 
 - terrain geometry scaled by leg length (stairs 0.02–0.08 m, boxes 0.02–0.10 m, gaps 0.05–0.15 m; hard variant up to 0.14 / 0.18 / 0.22 m);
 - height scan 0.8 m x 0.5 m at 0.025 m, 7 x 7 patches per foothold;
 - per-joint action scale from the actuator mapping, hip height 0.29 m, command range −0.6…0.8 m/s.
 
-## Results showcase
+## Roborigo results showcase
 
 Highlight loops cut from 10 s recordings of the trained Roborigo policy in Isaac Lab, one per obstacle type at 0.5 m/s. Each loop is 28 frames at 10 fps (640×360), downsampled from 1280×720 recordings.
 
@@ -175,6 +161,20 @@ docs/assets/    Roborigo showcase GIFs
   url           = {https://arxiv.org/abs/2610.29612}
 }
 ```
+
+## Original G1 results
+
+The original work trains and evaluates perceptive humanoid locomotion with a foothold prediction model (FPM) on the Unitree G1 in Isaac Lab. The FPM predicts the next two footholds from proprioception and the velocity command, and the policy observes the elevation map only in 7 x 7 patches around these footholds. The FPM and the policy are trained together. The policy transfers zero-shot to the real robot; see the [project page](https://leggedrobotics.github.io/watch-your-step/) for the hardware experiments and a version of the policy running in your browser.
+
+<p align="center">
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/blocks.webp" alt="Blocks, with the two patches the policy reads" width="32%"></a>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/gaps.webp" alt="Gaps" width="32%"></a>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/drops.webp" alt="Drops" width="32%"></a>
+  <br>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/course.webp" alt="Obstacle course" width="32%"></a>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/corridor.webp" alt="Walled corridor in simulation" width="32%"></a>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/robot_view.webp" alt="The robot's onboard elevation map on stairs" width="32%"></a>
+</p>
 
 ## License
 

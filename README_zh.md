@@ -16,29 +16,15 @@
   <a href="README.md"><b>English</b></a>
 </p>
 
-<p align="center">
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/blocks.webp" alt="Blocks, with the two patches the policy reads" width="32%"></a>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/gaps.webp" alt="Gaps" width="32%"></a>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/drops.webp" alt="Drops" width="32%"></a>
-  <br>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/course.webp" alt="Obstacle course" width="32%"></a>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/corridor.webp" alt="Walled corridor in simulation" width="32%"></a>
-  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/robot_view.webp" alt="The robot's onboard elevation map on stairs" width="32%"></a>
-</p>
-
-本仓库为 Isaac Lab 中 Unitree G1 的感知式人形行走训练与评测代码，核心是足点预测模型（FPM）。FPM 根据本体感知与速度指令预测接下来两个落脚点，策略只观测落脚点周围 7 x 7 的栅格高度图；FPM 与策略联合训练。策略可零样本迁移到实机，硬件实验与浏览器内策略见[项目主页](https://leggedrobotics.github.io/watch-your-step/)。
-
----
-
 ## Roborigo：21 DoF 移植
 
-仓库同时包含 **Roborigo（21 DoF，URDF v2.2）** 的移植版本。本体宽 0.55 m、重 9.9 kg，髋高 0.37 m、腿长 0.29 m，约为 G1 腿长的 60%。移植保留 G1 环境的观测、奖励、终止与 FPM 结构，仅按本体尺度缩放与尺寸相关的部分：
+本仓库托管 **Roborigo（21 DoF，URDF v2.2）** 的移植版本。本体宽 0.55 m、重 9.9 kg，髋高 0.37 m、腿长 0.29 m，约为 G1 腿长的 60%。移植保留 G1 环境的观测、奖励、终止与 FPM 结构，仅按本体尺度缩放与尺寸相关的部分：
 
 - 地形按腿长等比缩放（台阶 0.02–0.08 m，方块 0.02–0.10 m，缝隙 0.05–0.15 m；硬地形最高 0.14 / 0.18 / 0.22 m）；
 - 高度扫描 0.8 m x 0.5 m，分辨率 0.025 m，每个落脚点 7 x 7 栅格；
 - 逐关节动作缩放取自执行器映射，髋高 0.29 m，指令范围 −0.6…0.8 m/s。
 
-## 效果展示
+## Roborigo 效果展示
 
 以下为训练后 Roborigo 策略在 Isaac Lab 中的高光片段：每段取材自 10 s 的连续行走录制，速度 0.5 m/s。GIF 为 28 帧、10 fps、640×360，由 1280×720 录制降采样得到。
 
@@ -175,6 +161,20 @@ docs/assets/    Roborigo 展示 GIF
   url           = {https://arxiv.org/abs/2610.29612}
 }
 ```
+
+## 原文 G1 效果展示
+
+原论文在 Isaac Lab 中基于 Unitree G1 训练与评测感知式人形行走策略，核心是足点预测模型（FPM）。FPM 根据本体感知与速度指令预测接下来两个落脚点，策略只观测落脚点周围 7 x 7 的栅格高度图；FPM 与策略联合训练。策略可零样本迁移到实机，硬件实验与浏览器内策略见[项目主页](https://leggedrobotics.github.io/watch-your-step/)。
+
+<p align="center">
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/blocks.webp" alt="Blocks, with the two patches the policy reads" width="32%"></a>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/gaps.webp" alt="Gaps" width="32%"></a>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/drops.webp" alt="Drops" width="32%"></a>
+  <br>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/course.webp" alt="Obstacle course" width="32%"></a>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/corridor.webp" alt="Walled corridor in simulation" width="32%"></a>
+  <a href="https://leggedrobotics.github.io/watch-your-step/"><img src="https://leggedrobotics.github.io/watch-your-step/assets/readme/robot_view.webp" alt="The robot's onboard elevation map on stairs" width="32%"></a>
+</p>
 
 ## 许可证
 
