@@ -40,7 +40,7 @@
 
 ## 效果展示
 
-以下为训练后的 Roborigo 策略在 Isaac Lab 中的录制：每种障碍行走 **10 s** 后切入下一种。单段 1280×720、25 fps，完整合集 66 s。
+以下为训练后 Roborigo 策略在 Isaac Lab 中的高光片段：每段取材自 10 s 的连续行走录制，速度 0.5 m/s。GIF 为 28 帧、10 fps、640×360，由 1280×720 录制降采样得到。
 
 <table>
   <tr>
@@ -59,13 +59,7 @@
 
 <p align="center"><img src="docs/assets/roborigo/showcase.png" alt="六种障碍各取一帧" width="86%"></p>
 
-完整视频与分段素材（本地产物，不纳入 git）：
-
-- `demo/videos/roborigo_terrain_tour.mp4` —— Roborigo，66 s
-- `demo/videos/g1_terrain_tour.mp4` —— Unitree G1，66 s
-- `demo/videos/roborigo_segments/01..06_*.mp4` —— 每段 10.6 s
-
-## 复现报告
+## Roborigo 复现报告
 
 ### 环境
 
@@ -78,10 +72,9 @@
 
 ### 检查点
 
-| 机器人 | 任务 | 检查点 | 训练 |
-|---|---|---|---|
-| Unitree G1（29 DoF） | `FPM-G1-v0` / `FPM-G1-Play-v0` | `logs/rsl_rl/g1_fpm/2026-12-09_11-09-15/model_39999.pt` | 从零训练 40 k 迭代 |
-| Roborigo（21 DoF） | `FPM-Roborigo-v0` / `FPM-Roborigo-Hard-v0` | `logs/rsl_rl/rg_fpm/2026-12-10_11-14-54_hard_ft/model_39999.pt` | 30 k 基础地形 + 10 k 硬地形微调 |
+| 任务 | 检查点 | 训练 |
+|---|---|---|
+| `FPM-Roborigo-v0` / `FPM-Roborigo-Hard-v0` | `logs/rsl_rl/rg_fpm/2026-12-10_11-14-54_hard_ft/model_39999.pt` | 30 k 基础地形 + 10 k 硬地形微调 |
 
 ### 训练设置
 
@@ -91,13 +84,12 @@
 
 各运行结束时的 TensorBoard 标量：
 
-| 运行 | 地形 | 平均地形等级 | 摔倒率（`bad_orientation`） | 速度误差 |
-|---|---|---|---|---|
-| Unitree G1 | G1 训练地形（8 m 瓦片） | 5.83 / 10 | 8.3% | 0.33 m/s |
-| Roborigo | 基础地形（4 m 瓦片） | 5.87 / 10 | 9.9% | 0.30 m/s |
-| Roborigo | 硬地形（4 m 瓦片） | 5.55 / 10 | 18–22% | 0.35 m/s |
+| 地形 | 平均地形等级 | 摔倒率（`bad_orientation`） | 速度误差 |
+|---|---|---|---|
+| 基础地形（4 m 瓦片） | 5.87 / 10 | 9.9% | 0.30 m/s |
+| 硬地形（4 m 瓦片） | 5.55 / 10 | 18–22% | 0.35 m/s |
 
-三条运行（包括 G1 参考）的地形课程都收敛在 **10 级中的 5.5–6 级**。该等级是相对难度索引（第 5.5 行约等于配置范围的 0.55），不是需要最大化的指标：升级判据是净位移，转身指令会压低净位移。硬地形在 10 级的几何上限（台阶 0.14 m、方块 0.18 m、缝隙 0.22 m）已与 G1 设计同比例（腿长的 50% / 60% / 80%），因此移植版不需要更大的地形范围。
+两次运行的地形课程都收敛在 **10 级中的 5.5–6 级**。该等级是相对难度索引（第 5.5 行约等于配置范围的 0.55），不是需要最大化的指标：升级判据是净位移，转身指令会压低净位移。硬地形在 10 级的几何上限（台阶 0.14 m、方块 0.18 m、缝隙 0.22 m）已是腿长的 50% / 60% / 80%，因此移植版不需要更大的地形范围。
 
 ### 固定难度评测
 
@@ -113,15 +105,12 @@ Roborigo 硬地形检查点，固定 0.5 m/s 前进，10 s 回合，固定地形
 
 ### 视频生成
 
-巡览视频由 `scripts/record_terrain_tour.py` 生成：为录制单独构建方形地形瓦片（Roborigo 14 m，G1 20 m，难度 0.50），把机器人放到瓦片中心，连续行走 10 s，并写入标题卡、角标与进度条；字体为 Times 等价衬线体 Nimbus Roman。
+巡览视频由 `scripts/record_terrain_tour.py` 生成：为录制单独构建方形地形瓦片（每块 14 m，难度 0.50），把机器人放到瓦片中心，连续行走 10 s，并写入标题卡、角标与进度条；字体为 Times 等价衬线体 Nimbus Roman。
 
 ### 复现命令
 
 ```bash
 pip install -e .
-
-# Unitree G1（40 k 迭代）
-python scripts/train.py --task FPM-G1-v0 --headless --seed 1
 
 # Roborigo：先基础地形，再从 30 k 检查点做硬地形微调
 python scripts/train.py --task FPM-Roborigo-v0 --headless --seed 1 --max_iterations 30000
@@ -145,9 +134,8 @@ python scripts/record_terrain_tour.py --task FPM-Roborigo-Play-v0 \
 
 ### 限制
 
-- 仅仿真验证；本次复现未对 G1 或 Roborigo 策略做实机验证。
+- 仅仿真验证；本次复现未对 Roborigo 策略做实机验证。
 - 评测每级约 80 个回合、固定地形种子，尚未给出按地形类型拆分的统计。
-- 巡览视频位于 `demo/videos/`，属于本地产物，不纳入 git。
 
 ## 仓库结构
 
